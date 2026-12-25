@@ -1,0 +1,62 @@
+{
+  "name": "airzip",
+  "version": "1.0.0",
+  "description": "Apple HIG 디자인 기반 고성능 압축·해제 앱 (ALZip 기능 호환 & 탐색기 우클릭 연동)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-packager . AirZip --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --ignore=\"^/dist\"",
+    "build:installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.airzip.app",
+    "productName": "AirZip",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "scripts/launch.vbs",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/7zip-bin/**",
+      "**/node-unrar-js/**",
+      "assets/icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AirZip",
+      "artifactName": "AirZip-Setup-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "7zip-bin": "^5.2.0",
+    "node-unrar-js": "^2.0.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.18.0"
+  }
+}

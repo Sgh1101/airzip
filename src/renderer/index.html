@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirZip</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <!-- Left Liquid Glass Sidebar -->
+    <aside class="sidebar">
+      <div class="titlebar-drag sidebar-header">
+        <div class="brand-badge">
+          <svg class="brand-logo" viewBox="0 0 24 24" fill="none">
+            <rect width="24" height="24" rx="6" fill="url(#sbGrad)"/>
+            <defs>
+              <linearGradient id="sbGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38A1FF"/>
+                <stop offset="100%" stop-color="#0066FF"/>
+              </linearGradient>
+            </defs>
+            <rect x="10.5" y="4" width="3" height="2" rx="0.8" fill="#fff"/>
+            <rect x="10.5" y="7.5" width="3" height="2" rx="0.8" fill="#fff"/>
+            <rect x="10.5" y="11" width="3" height="2" rx="0.8" fill="#fff"/>
+            <rect x="8.5" y="14" width="7" height="6" rx="2" fill="#fff"/>
+            <circle cx="12" cy="17" r="1.1" fill="#007AFF"/>
+          </svg>
+          <span class="brand-name">AirZip</span>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-section">
+          <div class="sidebar-label">작업</div>
+          <button id="nav-open" class="sidebar-item">
+            <svg class="sf-icon" viewBox="0 0 20 20"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.2a1.5 1.5 0 0 1 1.1.48l1.1 1.24a1.5 1.5 0 0 0 1.1.48H16a1.5 1.5 0 0 1 1.5 1.5v7.3A1.5 1.5 0 0 1 16 16.5H4A1.5 1.5 0 0 1 2.5 15V5.5Z"/></svg>
+            <span>압축 파일 열기</span>
+            <kbd>⌘O</kbd>
+          </button>
+          <button id="nav-new-archive" class="sidebar-item">
+            <svg class="sf-icon" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>
+            <span>새 압축 만들기</span>
+            <kbd>⌘N</kbd>
+          </button>
+          <button id="nav-settings" class="sidebar-item">
+            <svg class="sf-icon" viewBox="0 0 20 20"><path d="M10 12.75a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z"/><path d="M16.2 12.1a1.3 1.3 0 0 0 .26 1.43l.05.05a1.58 1.58 0 1 1-2.23 2.23l-.05-.05a1.3 1.3 0 0 0-1.43-.26 1.3 1.3 0 0 0-.79 1.19v.14a1.58 1.58 0 1 1-3.16 0v-.07a1.3 1.3 0 0 0-.85-1.19 1.3 1.3 0 0 0-1.43.26l-.05.05a1.58 1.58 0 1 1-2.23-2.23l.05-.05a1.3 1.3 0 0 0 .26-1.43 1.3 1.3 0 0 0-1.19-.79h-.14a1.58 1.58 0 1 1 0-3.16h.07a1.3 1.3 0 0 0 1.19-.85 1.3 1.3 0 0 0-.26-1.43l-.05-.05a1.58 1.58 0 1 1 2.23-2.23l.05.05a1.3 1.3 0 0 0 1.43.26h.06a1.3 1.3 0 0 0 .79-1.19v-.14a1.58 1.58 0 1 1 3.16 0v.07a1.3 1.3 0 0 0 .79 1.19 1.3 1.3 0 0 0 1.43-.26l.05-.05a1.58 1.58 0 1 1 2.23 2.23l-.05.05a1.3 1.3 0 0 0-.26 1.43v.06a1.3 1.3 0 0 0 1.19.79h.14a1.58 1.58 0 1 1 0 3.16h-.07a1.3 1.3 0 0 0-1.19.79Z"/></svg>
+            <span>설정 · 우클릭 연동</span>
+          </button>
+        </div>
+
+        <div id="sidebar-tree-section" class="sidebar-section hidden">
+          <div class="sidebar-label">폴더 구조</div>
+          <div id="folder-tree" class="folder-tree"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label-row">
+            <span class="sidebar-label">최근 항목</span>
+            <button id="btn-clear-recent" class="text-mini-btn">지우기</button>
+          </div>
+          <div id="recent-list" class="recent-list">
+            <div class="sidebar-empty">최근 연 압축 파일이 없습니다</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-context-pill" class="context-status-pill">
+          <span id="context-status-dot" class="status-dot"></span>
+          <span id="context-status-text">우클릭 연동 확인 중...</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Surface (Apple Standard Materials Layer) -->
+    <main class="main-area">
+      <!-- Unified Liquid Glass Floating Toolbar -->
+      <header class="toolbar titlebar-drag">
+        <div class="toolbar-left no-drag">
+          <button id="btn-up" class="icon-btn" title="상위 폴더 (Backspace)" disabled>
+            <svg class="sf-icon" viewBox="0 0 20 20"><path d="M12.5 5l-5 5 5 5"/></svg>
+          </button>
+          <div id="breadcrumb" class="breadcrumb">
+            <span class="crumb-title">AirZip</span>
+          </div>
+        </div>
+
+        <div class="toolbar-center no-drag">
+          <div id="archive-actions" class="pill-group hidden">
+            <button id="btn-smart-extract" class="pill-btn primary" title="폴더 구조를 분석해 깔끔하게 자동 압축 해제">
+              <svg class="sf-icon" viewBox="0 0 20 20"><path d="M10 3.5v9m0 0l-3.2-3.2M10 12.5l3.2-3.2M4 15.5h12"/></svg>
+              <span>알아서 풀기</span>
+            </button>
+            <button id="btn-extract-here" class="pill-btn" title="현재 위치에 바로 풀기">
+              <span>여기에 풀기</span>
+            </button>
+            <button id="btn-extract-to" class="pill-btn" title="폴더를 지정하고 옵션을 선택해 풀기">
+              <span>지정 폴더에 풀기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-right no-drag">
+          <div id="archive-tool-icons" class="icon-group hidden">
+            <button id="btn-add-files" class="icon-btn" title="압축 파일에 파일 추가">
+              <svg class="sf-icon" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg>
+            </button>
+            <button id="btn-delete-entries" class="icon-btn danger" title="선택한 항목 삭제 (Del)" disabled>
+              <svg class="sf-icon" viewBox="0 0 20 20"><path d="M4.5 6h11M8 6V4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V6m-6 0 .7 9.6a1.2 1.2 0 0 0 1.2 1.1h4.2a1.2 1.2 0 0 0 1.2-1.1L14 6"/></svg>
+            </button>
+            <button id="btn-test-archive" class="icon-btn" title="압축 파일 무결성 검사">
+              <svg class="sf-icon" viewBox="0 0 20 20"><path d="M10 2.8l5.8 2.4v4.6c0 3.8-2.5 6.8-5.8 7.8-3.3-1-5.8-4-5.8-7.8V5.2L10 2.8Z"/><path d="M7.5 10.2l1.8 1.8 3.4-3.6"/></svg>
+            </button>
+            <button id="btn-quick-look" class="icon-btn" title="미리보기 (Space)" disabled>
+              <svg class="sf-icon" viewBox="0 0 20 20"><path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/><circle cx="10" cy="10" r="2.3"/></svg>
+            </button>
+            <button id="btn-toggle-inspector" class="icon-btn active" title="정보 패널 토글">
+              <svg class="sf-icon" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M12.5 4v12"/></svg>
+            </button>
+          </div>
+
+          <div id="search-box" class="search-pill hidden">
+            <svg class="sf-icon search-ico" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.5 3.5"/></svg>
+            <input id="search-input" type="text" placeholder="검색" />
+          </div>
+
+          <button id="btn-theme-toggle" class="icon-btn" title="라이트 / 다크 모드 전환">
+            <svg id="theme-icon" class="sf-icon" viewBox="0 0 20 20"><path d="M15.8 12.2A6.5 6.5 0 0 1 7.8 4.2a6.5 6.5 0 1 0 8 8Z"/></svg>
+          </button>
+
+          <div class="win-controls-sep"></div>
+          <div class="win-controls">
+            <button id="btn-win-min" class="win-btn" title="최소화" aria-label="최소화">
+              <svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg>
+            </button>
+            <button id="btn-win-max" class="win-btn" title="최대화" aria-label="최대화">
+              <svg id="icon-win-max" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"/></svg>
+            </button>
+            <button id="btn-win-close" class="win-btn win-close" title="닫기" aria-label="닫기">
+              <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Body: Welcome OR Archive Explorer + Inspector -->
+      <div class="workspace-body">
+        <!-- Welcome / Empty Drop Zone -->
+        <section id="welcome-view" class="welcome-view">
+          <div class="welcome-card">
+            <div class="hero-app-icon">
+              <svg viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="heroGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38A1FF"/>
+                    <stop offset="100%" stop-color="#0066FF"/>
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="16" fill="url(#heroGrad)"/>
+                <rect x="28" y="8" width="8" height="30" rx="4" fill="rgba(255,255,255,0.22)"/>
+                <rect x="29.5" y="12" width="5" height="3.2" rx="1.2" fill="#FFFFFF"/>
+                <rect x="29.5" y="18" width="5" height="3.2" rx="1.2" fill="#FFFFFF"/>
+                <rect x="29.5" y="24" width="5" height="3.2" rx="1.2" fill="#FFFFFF"/>
+                <rect x="29.5" y="30" width="5" height="3.2" rx="1.2" fill="#FFFFFF"/>
+                <rect x="24" y="38" width="16" height="15" rx="5" fill="#FFFFFF"/>
+                <circle cx="32" cy="46" r="2.6" fill="#007AFF"/>
+              </svg>
+            </div>
+            <h1>AirZip</h1>
+            <p class="welcome-sub">압축 파일을 끌어다 놓으면 바로 열리고,<br/>일반 파일이나 폴더를 놓으면 새 압축을 시작합니다.</p>
+            <div class="welcome-actions">
+              <button id="welcome-open-btn" class="apple-btn primary lg">압축 파일 열기</button>
+              <button id="welcome-compress-btn" class="apple-btn secondary lg">새 압축 만들기</button>
+            </div>
+            <div class="format-chips">
+              <span>ZIP</span><span>7Z</span><span>RAR</span><span>EGG</span><span>ALZ</span><span>TAR</span><span>GZ</span><span>BZ2</span><span>XZ</span><span>ISO</span><span>CAB</span><span>APK</span>
+            </div>
+          </div>
+
+          <div class="welcome-feature-strip">
+            <div class="feature-mini">
+              <div class="feature-title">알아서 풀기</div>
+              <div class="feature-desc">폴더 구조를 자동 판별해 깔끔하게 해제</div>
+            </div>
+            <div class="feature-mini">
+              <div class="feature-title">우클릭 즉시 실행</div>
+              <div class="feature-desc">Windows 탐색기에서 바로 열기·풀기·압축</div>
+            </div>
+            <div class="feature-mini">
+              <div class="feature-title">Quick Look 미리보기</div>
+              <div class="feature-desc">압축을 풀지 않고 스페이스바로 즉시 확인</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Archive Explorer Table -->
+        <section id="explorer-view" class="explorer-view hidden">
+          <div class="table-container">
+            <table class="file-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="check-all" /></th>
+                  <th class="col-name sortable" data-sort="name">이름 <span class="sort-arrow"></span></th>
+                  <th class="col-size sortable num" data-sort="size">크기 <span class="sort-arrow"></span></th>
+                  <th class="col-packed sortable num" data-sort="packedSize">압축 크기 <span class="sort-arrow"></span></th>
+                  <th class="col-ratio sortable num" data-sort="ratio">압축률 <span class="sort-arrow"></span></th>
+                  <th class="col-date sortable" data-sort="modified">수정한 날짜 <span class="sort-arrow"></span></th>
+                  <th class="col-kind sortable" data-sort="kind">종류 <span class="sort-arrow"></span></th>
+                </tr>
+              </thead>
+              <tbody id="file-tbody"></tbody>
+            </table>
+            <div id="empty-folder-msg" class="empty-folder hidden">표시할 항목이 없습니다</div>
+          </div>
+
+          <footer class="status-bar">
+            <div id="status-left" class="status-left">0개 항목</div>
+            <div id="status-right" class="status-right tabular">0 B</div>
+          </footer>
+        </section>
+
+        <!-- Right Collapsible Inspector (Apple Finder Style) -->
+        <aside id="inspector-panel" class="inspector hidden">
+          <div class="inspector-header">정보</div>
+          <div id="inspector-content" class="inspector-body"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-glass-box">
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16"/></svg>
+      </div>
+      <div id="drop-title" class="drop-title">여기에 놓으세요</div>
+      <div id="drop-sub" class="drop-sub">압축 파일은 열리고, 일반 파일은 압축을 시작합니다</div>
+    </div>
+  </div>
+
+  <!-- In-App File Row Context Menu -->
+  <div id="row-context-menu" class="glass-menu hidden">
+    <button data-ctx="quicklook">미리보기 (Space)</button>
+    <button data-ctx="open-ext">외부 앱으로 열기</button>
+    <div class="menu-sep"></div>
+    <button data-ctx="extract-selected">선택 항목만 풀기...</button>
+    <div class="menu-sep"></div>
+    <button data-ctx="delete" class="danger">압축 파일에서 삭제</button>
+  </div>
+
+  <!-- Sheet: Extract to Folder -->
+  <div id="sheet-extract" class="sheet-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h2>지정 폴더에 풀기</h2>
+        <button class="sheet-close" data-close="sheet-extract">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div class="form-field">
+          <label>대상 폴더</label>
+          <div class="input-with-btn">
+            <input id="ext-dest-input" type="text" placeholder="압축을 풀 폴더 경로" />
+            <button id="ext-browse-btn" class="apple-btn secondary">찾아보기</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>풀기 범위</label>
+          <div class="segmented" id="ext-scope-seg">
+            <button data-val="all" class="active">전체 파일</button>
+            <button data-val="selected">선택한 항목만</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>중복 파일 처리</label>
+          <div class="segmented" id="ext-overwrite-seg">
+            <button data-val="overwrite" class="active">덮어쓰기</button>
+            <button data-val="skip">건너뛰기</button>
+            <button data-val="rename">자동 이름 변경</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>암호 (암호화된 압축 파일인 경우)</label>
+          <input id="ext-password-input" type="password" placeholder="암호가 없으면 비워두세요" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="ext-subfolder-chk" checked />
+          <span>압축 파일 이름으로 하위 폴더 생성</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="ext-open-after-chk" checked />
+          <span>압축 해제 완료 후 폴더 열기</span>
+        </label>
+      </div>
+      <div class="sheet-footer">
+        <button class="apple-btn secondary" data-close="sheet-extract">취소</button>
+        <button id="ext-confirm-btn" class="apple-btn primary">압축 풀기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: New Archive / Compress -->
+  <div id="sheet-compress" class="sheet-backdrop hidden">
+    <div class="sheet-card wide">
+      <div class="sheet-header">
+        <h2>새 압축 만들기</h2>
+        <button class="sheet-close" data-close="sheet-compress">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div class="form-field">
+          <div class="label-row">
+            <label>압축할 파일 / 폴더 (<span id="comp-count">0</span>개)</label>
+            <div class="inline-btns">
+              <button id="comp-add-files" class="apple-btn secondary sm">파일 추가</button>
+              <button id="comp-add-folder" class="apple-btn secondary sm">폴더 추가</button>
+            </div>
+          </div>
+          <div id="comp-source-list" class="source-list">
+            <div class="source-empty">압축할 파일이나 폴더를 추가하세요</div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>저장 위치</label>
+          <div class="input-with-btn">
+            <input id="comp-output-input" type="text" placeholder="저장할 압축 파일 경로" />
+            <button id="comp-browse-btn" class="apple-btn secondary">변경</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>압축 형식</label>
+            <div class="segmented" id="comp-format-seg">
+              <button data-val="zip" class="active">ZIP</button>
+              <button data-val="7z">7Z</button>
+              <button data-val="tar">TAR</button>
+              <button data-val="tar.gz">TAR.GZ</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>분할 압축 크기</label>
+            <select id="comp-split-select" class="apple-select">
+              <option value="">분할 안 함</option>
+              <option value="10m">10 MB (이메일 첨부)</option>
+              <option value="50m">50 MB</option>
+              <option value="100m">100 MB</option>
+              <option value="700m">700 MB (CD)</option>
+              <option value="4096m">4 GB (FAT32)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>압축 수준</label>
+          <div class="segmented" id="comp-level-seg">
+            <button data-val="0">저장</button>
+            <button data-val="3">빠르게</button>
+            <button data-val="5" class="active">보통</button>
+            <button data-val="7">최대</button>
+            <button data-val="9">울트라</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>암호 설정 (AES-256)</label>
+            <input id="comp-password-input" type="password" placeholder="암호 미사용 시 비워두기" />
+          </div>
+          <div class="form-field align-bottom">
+            <label class="checkbox-row">
+              <input type="checkbox" id="comp-encrypt-headers" />
+              <span>파일 이름까지 암호화 (7Z 전용)</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="comp-open-after" checked />
+          <span>압축 완료 후 파일 위치 열기</span>
+        </label>
+      </div>
+      <div class="sheet-footer">
+        <button class="apple-btn secondary" data-close="sheet-compress">취소</button>
+        <button id="comp-confirm-btn" class="apple-btn primary">압축 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Password Prompt -->
+  <div id="sheet-password" class="sheet-backdrop hidden">
+    <div class="sheet-card compact">
+      <div class="sheet-header">
+        <h2>암호 입력</h2>
+        <button class="sheet-close" data-close="sheet-password">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <p id="pw-prompt-desc" class="sheet-desc">이 압축 파일은 암호로 보호되어 있습니다.</p>
+        <input id="pw-prompt-input" type="password" placeholder="암호를 입력하세요" />
+      </div>
+      <div class="sheet-footer">
+        <button class="apple-btn secondary" data-close="sheet-password">취소</button>
+        <button id="pw-confirm-btn" class="apple-btn primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Settings & Windows Right-Click Integration -->
+  <div id="sheet-settings" class="sheet-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h2>설정</h2>
+        <button class="sheet-close" data-close="sheet-settings">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div class="settings-group">
+          <div class="settings-title">Windows 탐색기 우클릭 연동</div>
+          <p class="settings-desc">
+            압축 파일이나 일반 파일을 마우스 오른쪽 버튼으로 클릭했을 때 AirZip 메뉴가 바로 표시됩니다. (관리자 권한 불필요)
+          </p>
+          <div class="context-menu-box">
+            <div class="ctx-status-line">
+              <span id="settings-ctx-badge" class="badge">확인 중</span>
+              <div class="inline-btns">
+                <button id="btn-register-ctx" class="apple-btn primary sm">우클릭 메뉴 등록</button>
+                <button id="btn-unregister-ctx" class="apple-btn secondary sm">연동 해제</button>
+              </div>
+            </div>
+            <ul class="ctx-preview-list">
+              <li><strong>압축 파일 우클릭:</strong> AirZip으로 열기 · 알아서 풀기(미니 HUD) · 여기에 풀기(미니 HUD) · 지정 폴더에 풀기</li>
+              <li><strong>파일/폴더 우클릭:</strong> AirZip으로 압축하기... · 빠른 ZIP 압축(미니 HUD)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">더블클릭 기본 압축 앱 연결</div>
+          <p class="settings-desc">
+            ZIP, 7Z, RAR, EGG, ALZ 등 압축 파일을 더블클릭하면 AirZip으로 바로 열리도록 연결합니다.
+          </p>
+          <div class="context-menu-box">
+            <div class="ctx-status-line">
+              <span id="settings-assoc-badge" class="badge">확인 중</span>
+              <div class="inline-btns">
+                <button id="btn-register-assoc" class="apple-btn primary sm">기본 앱 연결</button>
+                <button id="btn-unregister-assoc" class="apple-btn secondary sm">연결 해제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">화면 테마</div>
+          <div class="segmented" id="settings-theme-seg">
+            <button data-val="system" class="active">시스템 자동</button>
+            <button data-val="light">라이트</button>
+            <button data-val="dark">다크</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">기본 동작</div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="settings-open-after" checked />
+            <span>알아서 풀기 / 여기에 풀기 완료 시 폴더 자동 열기</span>
+          </label>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button class="apple-btn primary" data-close="sheet-settings">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Look Preview -->
+  <div id="sheet-quicklook" class="sheet-backdrop hidden">
+    <div class="quicklook-card">
+      <div class="quicklook-header">
+        <div class="ql-title-wrap">
+          <span id="ql-filename" class="ql-filename">미리보기</span>
+          <span id="ql-meta" class="ql-meta"></span>
+        </div>
+        <div class="ql-actions">
+          <button id="ql-open-ext" class="apple-btn secondary sm">외부 앱으로 열기</button>
+          <button class="sheet-close" data-close="sheet-quicklook">&times;</button>
+        </div>
+      </div>
+      <div id="ql-body" class="quicklook-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Liquid Glass Progress HUD -->
+  <div id="progress-hud" class="progress-hud hidden">
+    <div class="hud-top">
+      <span id="hud-title" class="hud-title">압축 푸는 중...</span>
+      <span id="hud-percent" class="hud-percent tabular">0%</span>
+    </div>
+    <div class="hud-bar-track">
+      <div id="hud-bar-fill" class="hud-bar-fill" style="width: 0%"></div>
+    </div>
+    <div class="hud-bottom">
+      <span id="hud-file" class="hud-file">준비 중...</span>
+      <button id="hud-cancel" class="text-mini-btn danger">중단</button>
+    </div>
+  </div>
+
+  <!-- Apple Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
