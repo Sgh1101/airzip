@@ -2,6 +2,10 @@
 
 Apple Human Interface Guidelines (Liquid Glass + Standard Materials) 디자인 감성과 알집(ALZip)의 핵심 압축·해제 기능을 결합한 Windows용 데스크톱 압축 유틸리티입니다.
 
+[![Windows 바로 다운로드](https://img.shields.io/badge/Windows_%EB%B0%94%EB%A1%9C_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-AirZip_Setup_v1.0.0-007AFF?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Sgh1101/airzip/releases/latest/download/AirZip-Setup-1.0.0.exe)
+
+> 위 버튼을 누르면 GitHub 릴리스 페이지를 거치지 않고 설치 파일(`AirZip-Setup-1.0.0.exe`)이 바로 다운로드됩니다.
+
 ## 주요 기능
 
 - **Apple HIG 기반 UI & Windows UX 조화**
